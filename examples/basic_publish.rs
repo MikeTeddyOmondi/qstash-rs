@@ -1,5 +1,5 @@
 // examples/basic_publish.rs
-use qstash::{QStashClient, Destination, Result};
+use qstash::{Destination, QStashClient, Result};
 use serde::Serialize;
 use std::env;
 
@@ -11,9 +11,13 @@ struct Payload {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    dotenvy::dotenv().ok();
+
     let token = env::var("QSTASH_TOKEN").expect("QSTASH_TOKEN env var is required");
-    let client = QStashClient::new(token);
-    
+
+    // let client = QStashClient::new(token);
+    let client = QStashClient::with_base_url(token, "http://localhost:8080/v2");
+
     let payload = Payload {
         message: "Hello from Rust!".to_string(),
         timestamp: chrono::Utc::now().timestamp() as u64,
@@ -22,9 +26,12 @@ async fn main() -> Result<()> {
     // Simple JSON publish
     let response = client
         .message()
-        .publish_json(&Destination::Url("https://httpbin.org/post".to_string()), &payload)
+        .publish_json(
+            &Destination::Url("https://httpbin.org/post".to_string()),
+            &payload,
+        )
         .await?;
-    
+
     println!("Message published with ID: {}", response.message_id);
 
     // Using builder pattern for more control
@@ -45,7 +52,10 @@ async fn main() -> Result<()> {
     // Text message
     client
         .message()
-        .publish_text(&Destination::Url("https://httpbin.org/post".to_string()), "Simple text message")
+        .publish_text(
+            &Destination::Url("https://httpbin.org/post".to_string()),
+            "Simple text message",
+        )
         .await?;
 
     // URL Group example
@@ -55,4 +65,4 @@ async fn main() -> Result<()> {
         .await?;
 
     Ok(())
-} 
+}

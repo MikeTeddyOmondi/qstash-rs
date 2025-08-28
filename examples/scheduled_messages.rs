@@ -11,8 +11,12 @@ struct ScheduledTask {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    dotenvy::dotenv().ok();
+
     let token = env::var("QSTASH_TOKEN").expect("QSTASH_TOKEN env var is required");
-    let client = QStashClient::new(token);
+
+    // let client = QStashClient::new(token);
+    let client = QStashClient::with_base_url(token, "http://localhost:8080/v2");
 
     let task = ScheduledTask {
         task_name: "Daily Report".to_string(),
