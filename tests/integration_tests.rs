@@ -13,7 +13,9 @@ struct TestPayload {
 fn get_test_client() -> QStashClient {
     let token = env::var("QSTASH_TOKEN")
         .expect("QSTASH_TOKEN environment variable is required for integration tests");
-    QStashClient::new(token)
+
+    // QStashClient::new(token)
+    QStashClient::with_base_url(token, "http://localhost:8080/v2")
 }
 
 fn test_payload(id: &str) -> TestPayload {
